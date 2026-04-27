@@ -1,7 +1,7 @@
 name: Playwright Tests
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/10 22-23,0-16 * * *'
   workflow_dispatch:
 jobs:
   test:
@@ -28,6 +28,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps
       - name: Run Playwright tests
+        id: playwright
         run: npx playwright test
         env:
           REQUIRED_SEATS: ${{ vars.REQUIRED_SEATS }}
@@ -37,3 +38,4 @@ jobs:
         env:
           BOT_API_TOKEN: ${{ secrets.BOT_API_TOKEN }}
           BOT_CHAT_ID: ${{ secrets.BOT_CHAT_ID }}
+          AVAILABLE_TIMESLOTS: ${{ steps.playwright.outputs.timeslots }}

@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import { test, expect } from "@playwright/test"
+import { appendFileSync } from 'fs'
 
 test.describe("Check if train slots are available", () => {
     test.beforeEach("Navigate to page", async ({ page }) => {
@@ -24,6 +25,7 @@ test.describe("Check if train slots are available", () => {
         const requiredSeats = Number(process.env.REQUIRED_SEATS ?? 2)
         const rows = page.locator("table tbody tr")
         let hasAvailable = false
+        const availableTimeslots: string[] = []
 
         for (let i = 0; i < 4; i++) {
             const row = rows.nth(i)
@@ -32,8 +34,15 @@ test.describe("Check if train slots are available", () => {
 
             if (trimmedNumOfSeats >= requiredSeats) {
                 hasAvailable = true
-                break
+                const timeslot = await row.locator('td').nth(1).textContent()
+                availableTimeslots.push(timeslot?.trim() ?? '')
             }
+        }
+
+        const timeslotMessage = availableTimeslots.join(', ')
+
+        if (process.env.GITHUB_OUTPUT) {
+            appendFileSync(process.env.GITHUB_OUTPUT, `timeslots=${timeslotMessage}\n`)
         }
 
         expect(hasAvailable).toBe(true)
